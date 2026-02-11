@@ -24,3 +24,21 @@
   - [x] **Layout & Styling**
     - [x] `layouts/FlowLayout.tsx` (Responsive container).
     - [x] Basic animations (Framer Motion).
+- [ ] **Phase 4: Visuals & Production Integration**
+  - [ ] **Mobile-First Visuals**
+    - [ ] `OptionButton` update: Remove hover, add pulse/glow for mobile feel.
+    - [ ] Responsive fine-tuning (tap targets, font sizes).
+  - [ ] **3D Immersive Background**
+    - [ ] Component: `ImmersiveBackground` (R3F / Spline integration).
+    - [ ] Camera Angle 5 Implementation & Transitions.
+  - [ ] **AI & Kit Integration**
+    - [ ] OpenAI API Integration (Real conversation logic).
+    - [ ] **Dynamic Pricing Logic**:
+      - [ ] Prompt Engineering: Extract budget/needs into JSON.
+      - [ ] Convex Schema Update: Store `collectedData`.
+      - [ ] Offer Logic: Calculate price based on data.
+    - [ ] Connect Kit (ConvertKit) API via Convex Actions.
+    - [ ] Stripe API Integration (Dynamic Checkout Session).
+  - [ ] **Final Polish & Deploy**
+    - [ ] Dark mode optimization.
+    - [ ] Production Build & Vercel Deploy.

@@ -62,6 +62,14 @@ interface SessionState {
   visitorId: string;
   engagementScore: number; // 現在の関心スコア累積値
   tags: string[]; // 付与されたタグのユニークリスト
+
+  // Dynamic Pricing Data
+  collectedData?: {
+    budget?: { amount: number; currency: string; raw: string }; // 予算感
+    needs?: string[]; // ユーザーのニーズ/課題
+    companySize?: string; // 規模感
+  };
+
   history: ChatMessage[]; // 直近N件の会話履歴
 }
 
@@ -133,14 +141,10 @@ interface SuggestionOption {
 - **Args**:
   - `sessionId`: Id<"user_sessions">
   - `email`: string
-- **Process**:
-  1.  `Kit (ConvertKit)` APIへメール送信 & タグ同期。
-  2.  **Offer Strategy**:
-      - ユーザーの `engagementScore` と `tags` を分析。
-      - プロジェクト設定 (`offerMapping`) に基づき、最適なオファーを決定。
-  3.  `user_sessions` ステータスを "converted" に更新。
+- **Process**: 2. **Dynamic Offer Strategy**: - ユーザーの `collectedData` (予算など) と `engagementScore` を分析。- ロジックに基づき「提示価格」を決定。- Stripe APIをコールし、該当金額での `Checkout Session` URLを生成。3. `user_sessions` ステータスを "converted" に更新。
 - **Returns**:
-  - `redirectUrl`: string (e.g. "/offers/special-deal-a")
+  - `action`: "redirect"
+  - `url`: string (Stripe Checkout URL or Custom Offer Page URL)
 
 ---
 
