@@ -56,6 +56,12 @@ export default defineSchema({
         role: v.string(), // "user" | "ai"
         content: v.string(),
         timestamp: v.number(),
+        // AIからの提案オプション（AI発信時のみ）
+        options: v.optional(v.array(v.object({
+            id: v.string(),
+            label: v.string(),
+            predictedIntent: v.string(),
+        }))),
     })),
     
     status: v.string(), // "browsing" -> "converted"

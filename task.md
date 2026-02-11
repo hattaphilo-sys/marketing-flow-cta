@@ -13,3 +13,14 @@
   - [x] Backend Skeleton (Schema, Seed, API Stubs)
   - [x] UI Scaffolding (Components setup)
   - [x] Verification (Browser Check)
+- [x] **Logic & UI Implementation**
+  - [x] **Backend Logic (`convex/chat.ts`)**
+    - [x] `submitAction` update: Handle session updates, score calculation, history append.
+    - [x] Internal Mutation for DB updates.
+  - [x] **Frontend Interaction (`src/components/flow`)**
+    - [x] `OptionButton` component implementation.
+    - [x] `TypingIndicator` implementation.
+    - [x] Integration in `page.tsx` (handle user selection -> action call -> update UI).
+  - [x] **Layout & Styling**
+    - [x] `layouts/FlowLayout.tsx` (Responsive container).
+    - [x] Basic animations (Framer Motion).

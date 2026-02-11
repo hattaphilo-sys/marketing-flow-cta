@@ -9,6 +9,7 @@
  */
 
 import type * as chat from "../chat.js";
+import type * as internal_session from "../internal/session.js";
 import type * as public_ from "../public.js";
 import type * as seed from "../seed.js";
 import type * as session from "../session.js";
@@ -21,6 +22,7 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   chat: typeof chat;
+  "internal/session": typeof internal_session;
   public: typeof public_;
   seed: typeof seed;
   session: typeof session;
