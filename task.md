@@ -1,0 +1,15 @@
+- [x] **Feature Specification**
+  - [x] ページ構成と遷移図（画面フロー）の確定
+  - [x] 必要な全APIエンドポイントのリストアップ
+  - [x] DBスキーマ（テーブル・リレーション）の確定
+- [x] **Contract Definition**
+  - [x] `API_CONTRACT.md` のドラフト作成
+  - [ ] `contract-integrity-check` による整合性・型チェック
+- [x] **Frontend Environment Normalization**
+  - [x] `apps/frontend` structure cleanup (unify to `src/`)
+  - [x] `tsconfig.json` update
+  - [x] Convex Installation & Init
+- [x] **Mock-First Implementation**
+  - [x] Backend Skeleton (Schema, Seed, API Stubs)
+  - [x] UI Scaffolding (Components setup)
+  - [x] Verification (Browser Check)

@@ -1,89 +1,61 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { client } from '../lib/api/client';
+import { useQuery, useMutation } from "convex/react";
+import { api } from "../../convex/_generated/api";
+import { useEffect, useState } from "react";
+import ChatList from "@/components/flow/ChatList";
+import { Id } from "../../convex/_generated/dataModel";
 
 export default function Home() {
-  const [response, setResponse] = useState<unknown>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [sessionId, setSessionId] = useState<Id<"user_sessions"> | null>(null);
+  
+  // 1. Get Project Config (Slug is hardcoded to "demo" for now)
+  const projectData = useQuery(api.public.getProjectConfig, { slug: "demo" });
 
-  const checkHealth = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      // "healthCheck" comes from our generated client!
-      const res = await client.healthCheck();
-      setResponse(res);
-    } catch (err: unknown) {
-      console.error(err);
-      const message = err instanceof Error ? err.message : String(err);
-      setError(message || 'Failed to connect to n8n');
-      // For demo purposes, if n8n is not running, we show a friendly message
-      setResponse({ 
-        note: "If this failed, make sure n8n is running on port 5678 and the webhook URL matches.",
-        error: message
-      });
-    } finally {
-      setLoading(false);
+  // 2. Start Session (should ideally happen on load or first interaction)
+  const startSession = useMutation(api.session.start);
+
+  useEffect(() => {
+    if (projectData?.projectId && !sessionId) {
+      startSession({
+        projectId: projectData.projectId,
+        fingerprint: "mock-visitor-id-" + Math.random(), // TODO: use real fingerprint
+      }).then((res) => setSessionId(res.sessionId));
     }
-  };
+  }, [projectData, sessionId, startSession]);
 
-  const echoTest = async () => {
-      setLoading(true);
-      setError(null);
-      try {
-        const res = await client.echo({ message: "Hello from Frontend!" });
-        setResponse(res);
-      } catch (err: unknown) {
-        const message = err instanceof Error ? err.message : String(err);
-        setError(message);
-      } finally {
-        setLoading(false);
-      }
-  };
+  // 3. Get History
+  const history = useQuery(api.chat.getHistory, { sessionId: sessionId ?? undefined }) || [];
 
   return (
-    <div className="grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20 font-[family-name:var(--font-geist-sans)]">
-      <main className="flex flex-col gap-8 row-start-2 items-center sm:items-start">
-        <h1 className="text-4xl font-bold">Backend-First Starter Kit</h1>
-        <p className="text-lg text-gray-600">
-          Define API in <code>docs/contract</code> &rarr; Generate Client &rarr; Build UI.
-        </p>
-
-        <div className="flex gap-4">
-          <button
-            onClick={checkHealth}
-            disabled={loading}
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5"
-          >
-            {loading ? 'Checking...' : 'Check n8n Health (GET /health)'}
-          </button>
-          
-          <button 
-             onClick={echoTest}
-             disabled={loading}
-             className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5"
-          >
-             Test Echo (POST /echo)
-          </button>
+    <main className="flex min-h-screen flex-col bg-slate-50 dark:bg-zinc-950">
+      <header className="fixed top-0 w-full z-10 bg-white/80 dark:bg-black/80 backdrop-blur-md border-b border-gray-200 dark:border-zinc-800 px-6 py-4 flex justify-between items-center">
+        <h1 className="font-bold text-lg">Interactive Marketing Flow (Mock)</h1>
+        <div className="text-xs text-gray-500">
+          Project: {projectData?.config?.themeColor ?? "Loading..."}
         </div>
-
-        {error && (
-            <div className="p-4 bg-red-100 text-red-800 rounded-md max-w-md">
-                Error: {error}
+      </header>
+      
+      <div className="flex-1 pt-20">
+        <ChatList history={history.map(h => ({ role: h.role as string, content: h.content }))} />
+        
+        {/* Mock Initial Options */}
+        {!history.length && projectData?.initialOptions && (
+          <div className="fixed bottom-0 w-full p-6 bg-gradient-to-t from-white via-white to-transparent dark:from-black dark:via-black">
+            <div className="max-w-xl mx-auto grid gap-3">
+               {projectData.initialOptions.map((opt) => (
+                 <button
+                   key={opt._id}
+                   className="w-full py-4 px-6 bg-white dark:bg-zinc-800 border-2 border-primary/10 rounded-xl shadow-sm hover:shadow-md hover:border-blue-500 transition-all text-left font-semibold text-lg"
+                   onClick={() => alert(`Selected: ${opt.label} (Action not linked yet)`)}
+                 >
+                   {opt.label}
+                 </button>
+               ))}
             </div>
-        )}
-
-        {!!response && (
-          <div className="flex flex-col gap-2 w-full max-w-md">
-            <h3 className="font-semibold">Response:</h3>
-            <pre className="bg-gray-100 dark:bg-gray-800 p-4 rounded text-xs overflow-auto">
-              {JSON.stringify(response, null, 2)}
-            </pre>
           </div>
         )}
-      </main>
-    </div>
+      </div>
+    </main>
   );
 }

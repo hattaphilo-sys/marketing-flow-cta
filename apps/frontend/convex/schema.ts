@@ -1,0 +1,72 @@
+import { defineSchema, defineTable } from "convex/server";
+import { v } from "convex/values";
+
+export default defineSchema({
+  // 1. Projects (Tenant Management)
+  projects: defineTable({
+    name: v.string(), // e.g. "Marketing Tool Alpha"
+    slug: v.string(), // e.g. "tool-alpha" (URL用)
+    
+    // Config: プロジェクトごとの振る舞い設定
+    config: v.object({
+        themeColor: v.optional(v.string()), // UIテーマカラー
+        enable3D: v.boolean(), // PCでの3D表示有無
+        
+        // AI Model Config (Project単位で切り替え可能に)
+        aiModel: v.object({
+            provider: v.string(), 
+            model: v.string(),
+        }),
+
+        // 閾値設定: 何ポイント貯まれば「価格情報」を開示するか等
+        pricingUnlockThreshold: v.optional(v.number()), 
+    }),
+  }).index("by_slug", ["slug"]),
+
+  // 2. Knowledge Base (Structured AI Source)
+  // 商品説明、FAQ、ベネフィットなどの知識データ
+  knowledge_base: defineTable({
+    projectId: v.id("projects"),
+    category: v.string(), // e.g. "pricing", "feature"
+    content: v.string(), // Markdown text
+    minEngagementScore: v.optional(v.number()),
+    embedding: v.optional(v.array(v.float64())), 
+  }).index("by_project", ["projectId"]),
+
+  // 3. Initial Options (Static Entry Points)
+  // プロジェクトごとの「最初の3択」
+  initial_options: defineTable({
+    projectId: v.id("projects"),
+    label: v.string(), // e.g. "機能について知りたい"
+    impact: v.object({
+        tags: v.array(v.string()), // ["feature_oriented"]
+        score: v.number(),         // +10 (Interest Score)
+    }),
+  }).index("by_project", ["projectId"]),
+
+  // 4. User Sessions (User Profile & State)
+  user_sessions: defineTable({
+    projectId: v.id("projects"),
+    visitorId: v.string(), // Fingerprint
+    engagementScore: v.number(),
+    tagScores: v.optional(v.any()), // Map<string, number> as object
+    
+    // 対話履歴 (Context Window制限のため直近N件のみAIに渡す)
+    history: v.array(v.object({
+        role: v.string(), // "user" | "ai"
+        content: v.string(),
+        timestamp: v.number(),
+    })),
+    
+    status: v.string(), // "browsing" -> "converted"
+  }).index("by_visitor", ["projectId", "visitorId"]),
+
+  // 5. Interaction Logs (Detailed Analytics)
+  interaction_logs: defineTable({
+    sessionId: v.id("user_sessions"),
+    projectId: v.id("projects"),
+    type: v.string(), // "click_option", "view_response", "stay_time"
+    payload: v.any(), // Flexible payload
+    timestamp: v.number(),
+  }).index("by_session", ["sessionId"]),
+});
