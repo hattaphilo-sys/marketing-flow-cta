@@ -1,0 +1,40 @@
+{
+  "name": "antigravity-starter-kit-v2",
+  "version": "1.0.0",
+  "description": "Next.js統合済みスターターキット",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "cd apps/frontend && npm run dev",
+    "build": "cd apps/frontend && npm run build",
+    "start": "cd apps/frontend && npm start",
+    "lint": "cd apps/frontend && npm run lint",
+    "install:all": "npm install",
+    "generate:client": "tsx tools/generate-client.ts"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hattaphilo-sys/antigravity-starter-kit-v2.git"
+  },
+  "keywords": [
+    "starter-kit",
+    "nextjs",
+    "typescript",
+    "tailwindcss"
+  ],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/hattaphilo-sys/antigravity-starter-kit-v2/issues"
+  },
+  "homepage": "https://github.com/hattaphilo-sys/antigravity-starter-kit-v2#readme",
+  "dependencies": {
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "ts-node": "^10.9.2",
+    "tsx": "^4.21.0"
+  }
+}
