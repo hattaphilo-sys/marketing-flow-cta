@@ -23,6 +23,8 @@
     "typescript": "^5.9.3"
   },
   "dependencies": {
+    "@splinetool/react-spline": "^4.1.0",
+    "@splinetool/runtime": "^1.12.52",
     "clsx": "^2.1.1",
     "convex": "^1.31.7",
     "framer-motion": "^12.34.0",

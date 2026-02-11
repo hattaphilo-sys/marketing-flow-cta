@@ -7,6 +7,7 @@ interface FlowLayoutProps {
   children: ReactNode;
   headerContent?: ReactNode;
   footerContent?: ReactNode;
+  backgroundContent?: ReactNode;
   className?: string;
 }
 
@@ -14,10 +15,14 @@ export default function FlowLayout({
   children, 
   headerContent, 
   footerContent,
+  backgroundContent,
   className 
 }: FlowLayoutProps) {
   return (
     <main className={cn("flex min-h-screen flex-col bg-slate-50 dark:bg-zinc-950 font-sans relative", className)}>
+      {/* Background Layer */}
+      {backgroundContent}
+
       {/* Header */}
       <header className="fixed top-0 w-full z-20 bg-white/80 dark:bg-black/80 backdrop-blur-md border-b border-gray-200 dark:border-zinc-800 px-6 py-4 flex justify-between items-center shadow-sm h-16 transition-all">
         {headerContent}

@@ -1,128 +1,22 @@
 "use client";
 
-import { useQuery, useAction, useMutation } from "convex/react";
-import { api } from "../../convex/_generated/api";
-import { useEffect, useState, useRef, useMemo } from "react";
-import ChatList from "@/components/flow/ChatList";
-import OptionButton from "@/components/flow/OptionButton";
-import TypingIndicator from "@/components/flow/TypingIndicator";
-import FlowLayout from "@/components/layouts/FlowLayout";
-import { Id } from "../../convex/_generated/dataModel";
+import { useEffect, useState } from "react";
 
-type Option = {
-  id: string;
-  label: string;
-  predictedIntent: string;
-};
-
-export default function Home() {
-  const [sessionId, setSessionId] = useState<Id<"user_sessions"> | null>(null);
-  const [isProcessing, setIsProcessing] = useState(false);
-  
-  // 1. Get Project Config
-  const projectData = useQuery(api.public.getProjectConfig, { slug: "demo" });
-
-  // 2. Start Session
-  const startSession = useMutation(api.session.start);
-  const submitAction = useAction(api.chat.submitAction);
+export default function RootPage() {
+  // This page functions as a fallback or a brief loading state 
+  // while middleware handles the redirection.
+  const [dots, setDots] = useState(".");
 
   useEffect(() => {
-    if (projectData?.projectId && !sessionId) {
-      const fp = "mock-visitor-" + Math.floor(Math.random() * 10000);
-      startSession({
-        projectId: projectData.projectId,
-        fingerprint: fp,
-      }).then((res) => setSessionId(res.sessionId));
-    }
-  }, [projectData, sessionId, startSession]);
-
-  // 3. Get History
-  const historyData = useQuery(api.chat.getHistory, { sessionId: sessionId ?? undefined });
-  const history = useMemo(() => historyData || [], [historyData]);
-  
-  // 4. Determine Current Options
-  const lastMsg = history.length > 0 ? history[history.length - 1] : null;
-  
-  let currentOptions: Option[] = [];
-  if (!lastMsg) {
-    // Initial State
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    currentOptions = projectData?.initialOptions?.map((opt: any) => ({
-      id: opt._id,
-      label: opt.label,
-      predictedIntent: "initial",
-    })) || [];
-  } else if (lastMsg.role === "ai" && lastMsg.options) {
-    // Next Step
-    currentOptions = lastMsg.options;
-  }
-
-  // Auto-scroll to bottom
-  const bottomRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [history, isProcessing]);
-
-
-  const handleOptionClick = async (option: Option) => {
-    if (!sessionId || isProcessing) return;
-
-    setIsProcessing(true);
-    try {
-      await submitAction({
-        sessionId,
-        selectedOption: {
-           label: option.label,
-           intendedTags: [], 
-           score: 0, 
-        }
-      });
-    } catch (e) {
-      console.error("Action failed", e);
-      alert("エラーが発生しました。もう一度お試しください。");
-    } finally {
-      setIsProcessing(false);
-    }
-  };
+    const interval = setInterval(() => {
+        setDots(prev => prev.length < 3 ? prev + "." : ".");
+    }, 400);
+    return () => clearInterval(interval);
+  }, []);
 
   return (
-    <FlowLayout
-      headerContent={
-        <>
-          <h1 className="font-bold text-lg text-gray-800 dark:text-white">Interactive Marketing Flow</h1>
-          <div className="text-xs font-mono text-gray-500">
-             {sessionId ? "Live" : "Connecting..."}
-          </div>
-        </>
-      }
-      footerContent={
-        <div className="grid gap-3">
-            {currentOptions.map((opt) => (
-              <OptionButton
-                key={opt.id}
-                label={opt.label}
-                onClick={() => handleOptionClick(opt)}
-                disabled={isProcessing}
-              />
-            ))}
-            
-            {!isProcessing && currentOptions.length === 0 && history.length > 0 && (
-               <div className="text-center text-gray-400 text-sm py-4">
-                 (No further options. End of flow.)
-               </div>
-            )}
-        </div>
-      }
-    >
-        <ChatList history={history.map(h => ({ role: h.role as string, content: h.content }))} />
-        
-        {isProcessing && (
-           <div className="mt-4">
-             <TypingIndicator />
-           </div>
-        )}
-        
-        <div ref={bottomRef} />
-    </FlowLayout>
+    <div className="flex h-screen items-center justify-center bg-slate-50 dark:bg-zinc-950 text-gray-400 font-mono text-sm">
+      Redirectiong{dots}
+    </div>
   );
 }

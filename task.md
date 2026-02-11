@@ -25,12 +25,16 @@
     - [x] `layouts/FlowLayout.tsx` (Responsive container).
     - [x] Basic animations (Framer Motion).
 - [ ] **Phase 4: Visuals & Production Integration**
-  - [ ] **Mobile-First Visuals**
-    - [ ] `OptionButton` update: Remove hover, add pulse/glow for mobile feel.
+  - [x] **Architecture Correction (Strict PC/Mobile Split)**
+    - [x] `middleware.ts`: Implement UA-based redirect (`/flow/chat` vs `/flow/immersive`).
+    - [x] Refactor: Move current `page.tsx` to `app/flow/chat/page.tsx` (Mobile).
+    - [x] Create: `app/flow/immersive/page.tsx` (PC Placeholder with Spline).
+  - [ ] **Mobile-First Visuals (Chat UI)**
+    - [x] `OptionButton` update: Remove hover, add pulse/glow for mobile feel.
     - [ ] Responsive fine-tuning (tap targets, font sizes).
-  - [ ] **3D Immersive Background**
-    - [ ] Component: `ImmersiveBackground` (R3F / Spline integration).
-    - [ ] Camera Angle 5 Implementation & Transitions.
+  - [ ] **3D Immersive Background (PC Only)**
+    - [ ] Component: `ImmersiveBackground` (Verify it's only in PC route).
+    - [ ] Camera Angle 5 Implementation (PC Only).
   - [ ] **AI & Kit Integration**
     - [ ] OpenAI API Integration (Real conversation logic).
     - [ ] **Dynamic Pricing Logic**:
