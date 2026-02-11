@@ -6,12 +6,13 @@ import { useEffect, useState, useRef, useMemo } from "react";
 import ChatList from "@/components/flow/ChatList";
 import OptionButton from "@/components/flow/OptionButton";
 import TypingIndicator from "@/components/flow/TypingIndicator";
+import FlowLayout from "@/components/layouts/FlowLayout";
 import { Id } from "../../convex/_generated/dataModel";
 
 type Option = {
   id: string;
   label: string;
-  predictedIntent: string; // "score" etc can be handled here if needed
+  predictedIntent: string;
 };
 
 export default function Home() {
@@ -27,8 +28,6 @@ export default function Home() {
 
   useEffect(() => {
     if (projectData?.projectId && !sessionId) {
-      // Check localStorage or cookies for existing session? 
-      // For now, simple mock fingerprint.
       const fp = "mock-visitor-" + Math.floor(Math.random() * 10000);
       startSession({
         projectId: projectData.projectId,
@@ -42,8 +41,6 @@ export default function Home() {
   const history = useMemo(() => historyData || [], [historyData]);
   
   // 4. Determine Current Options
-  // If history exists, use the options from the *last* AI message.
-  // If no history, use initialOptions from projectData.
   const lastMsg = history.length > 0 ? history[history.length - 1] : null;
   
   let currentOptions: Option[] = [];
@@ -76,8 +73,8 @@ export default function Home() {
         sessionId,
         selectedOption: {
            label: option.label,
-           intendedTags: [], // TODO: map from option data if available
-           score: 0, // TODO: map from option data
+           intendedTags: [], 
+           score: 0, 
         }
       });
     } catch (e) {
@@ -87,13 +84,6 @@ export default function Home() {
       setIsProcessing(false);
     }
   };
-
-import FlowLayout from "@/components/layouts/FlowLayout";
-
-// ... (imports remain)
-
-export default function Home() {
-  // ... (hooks remain)
 
   return (
     <FlowLayout
