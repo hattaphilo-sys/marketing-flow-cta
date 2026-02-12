@@ -64,6 +64,16 @@ export default defineSchema({
         }))),
     })),
     
+    collectedData: v.optional(v.object({
+        budget: v.optional(v.object({
+            amount: v.number(),
+            currency: v.string(),
+            raw: v.string()
+        })),
+        needs: v.optional(v.array(v.string())),
+        companySize: v.optional(v.string()),
+    })),
+    
     status: v.string(), // "browsing" -> "converted"
   }).index("by_visitor", ["projectId", "visitorId"]),
 
@@ -75,4 +85,17 @@ export default defineSchema({
     payload: v.any(), // Flexible payload
     timestamp: v.number(),
   }).index("by_session", ["sessionId"]),
+
+  // 6. Plans (Product Offering)
+  plans: defineTable({
+    projectId: v.id("projects"),
+    key: v.string(), // "basic", "standard", "business"
+    name: v.string(), // "Basic Plan"
+    description: v.string(),
+    price: v.number(), // JPY
+    stripePriceId: v.optional(v.string()), // For Stripe integration later
+    features: v.array(v.string()),
+    type: v.string(), // "subscription", "one_time"
+    recommendedFor: v.optional(v.array(v.string())), // ["startup", "freelancer"]
+  }).index("by_project", ["projectId"]),
 });

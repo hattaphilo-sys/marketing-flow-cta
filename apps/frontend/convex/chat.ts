@@ -1,8 +1,9 @@
 import { action, query } from "./_generated/server";
 import { internal } from "./_generated/api";
 import { v } from "convex/values";
+import OpenAI from "openai";
 
-// Mock Query
+// Mock Query (そのまま残す)
 export const getHistory = query({
   args: { sessionId: v.optional(v.id("user_sessions")) },
   handler: async (ctx, args) => {
@@ -37,43 +38,130 @@ export const submitAction = action({
       }
     });
 
-    // 2. Simulate AI Processing (Loading state in UI)
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-
-    // 3. Generate Mock Response (Logic for Mock)
-    // In real implementation, this calls OpenAI
-    const mockResponses = [
-      {
-        content: `「${args.selectedOption.label}」ですね、承知しました。\n具体的にはどの点に興味がありますか？`,
-        options: [
-            { id: "opt-1", label: "機能の豊富さ", predictedIntent: "feature_details" },
-            { id: "opt-2", label: "使いやすさ", predictedIntent: "ux_priority" },
-            { id: "opt-3", label: "サポート体制", predictedIntent: "support" },
-        ]
-      },
-      {
-         content: "ありがとうございます。\nご予算感などは決まっていますでしょうか？",
-         options: [
-             { id: "opt-4", label: "月1万円以下", predictedIntent: "budget_low" },
-             { id: "opt-5", label: "月5万円程度", predictedIntent: "budget_mid" },
-             { id: "opt-6", label: "未定", predictedIntent: "budget_unknown" },
-         ]
-      }
-    ];
-    // Randomly pick one for variation
-    const response = mockResponses[Math.floor(Math.random() * mockResponses.length)];
-
-    // 4. Record AI Response (Internal Mutation)
-    await ctx.runMutation(internal.internal.session.addAiMessage, {
+    // 2. Fetch History (Internal Query)
+    const history = await ctx.runQuery(internal.internal.session.getHistory, {
         sessionId: args.sessionId,
-        content: response.content,
-        options: response.options,
+        limit: 5 // Cost saving: limited context
     });
 
-    return {
-      content: response.content,
-      options: response.options,
-      updatedScore: 45, // This should ideally be fetched from updated session
-    };
+    // 3. OpenAI Setup
+    const apiKey = process.env.OPENAI_API_KEY;
+    if (!apiKey) {
+        throw new Error("OPENAI_API_KEY is not set.");
+    }
+    const openai = new OpenAI({ apiKey });
+
+    const systemPrompt = `
+You are an advanced Marketing Flow AI Consultant.
+Your goal is to guide the user to the optimal marketing solution through a conversation.
+Based on the user's input and context, determine the next best question or suggestion.
+
+## Data Extraction (Crucial)
+While conversing, quietly analyze the user's input for the following data points. 
+If found, extract them into the "extractedData" field:
+- **Budget**: Any mention of budget/price range (e.g. "10万円くらい", "low budget"). Normalize to approx number if possible.
+- **Needs**: Specific problems or goals (e.g. "want to automate", "design is ugly").
+- **Company Size**: e.g. "startup", "large enterprise", "freelancer".
+
+## Constraints
+- Keep responses concise, professional, and engaging (Japanese).
+- Always provide exactly 3 distinct follow-up options.
+- Maintain a "flow" that feels like a natural consultation.
+
+## Output Format
+You MUST return a valid JSON object strictly following this schema:
+{
+  "content": "Your response text here (string)",
+  "options": [
+    { 
+      "id": "unique_id_1", 
+      "label": "Button Label (short)", 
+      "predictedIntent": "intent_tag_for_analytics" 
+    },
+    ... (total 3 items)
+  ],
+  "extractedData": {
+      "budget": { "amount": 100000, "currency": "JPY", "raw": "10万円以下" }, // Optional
+      "needs": ["automation", "writing"], // Optional
+      "companySize": "startup" // Optional
+  }
+}
+`;
+
+    // 4. Call OpenAI (gpt-4o-mini for cost efficiency)
+    try {
+        const messages: Array<{ role: "system" | "user" | "assistant"; content: string }> = [
+            { role: "system", content: systemPrompt },
+            ...history.map((msg: { role: string; content: string }) => ({
+                role: (msg.role === "ai" ? "assistant" : "user") as "user" | "assistant",
+                content: msg.content
+            })),
+        ];
+
+        const completion = await openai.chat.completions.create({
+            model: "gpt-4o-mini",
+            messages: messages,
+            response_format: { type: "json_object" },
+            temperature: 0.7,
+            max_tokens: 450, 
+        });
+
+        const responseContent = completion.choices[0].message.content;
+        if (!responseContent) throw new Error("No response from AI");
+
+        // CLEANUP: Sometimes AI returns markdown like ```json ... ```
+        const jsonStr = responseContent.replace(/```json|```/g, "").trim();
+        
+        let parsed;
+        try {
+            parsed = JSON.parse(jsonStr);
+        } catch (e) {
+            console.error("JSON Parse Error:", e, "Raw Content:", responseContent);
+            throw new Error(`AI response was not valid JSON: ${responseContent.substring(0, 100)}...`);
+        }
+
+        // 5. Record AI Response
+        await ctx.runMutation(internal.internal.session.addAiMessage, {
+            sessionId: args.sessionId,
+            content: parsed.content,
+            options: parsed.options,
+        });
+
+        // 6. Save Extracted Data (if any)
+        if (parsed.extractedData) {
+             const data = parsed.extractedData;
+             // Validate and Clean data structure before saving
+             // eslint-disable-next-line @typescript-eslint/no-explicit-any
+             const cleanData: any = {};
+             if (data.budget) cleanData.budget = data.budget;
+             if (data.needs && Array.isArray(data.needs)) cleanData.needs = data.needs;
+             if (data.companySize) cleanData.companySize = data.companySize;
+
+             if (Object.keys(cleanData).length > 0) {
+                 await ctx.runMutation(internal.internal.session.updateCollectedData, {
+                     sessionId: args.sessionId,
+                     data: cleanData
+                 });
+             }
+        }
+
+        return {
+            content: parsed.content,
+            options: parsed.options,
+            updatedScore: 50, 
+        };
+
+    } catch (error) {
+        console.error("OpenAI Error:", error);
+        // Fallback
+        return {
+            content: "申し訳ありません。AIの応答に問題が発生しました。最初のステップに戻りますか？",
+            options: [
+                { id: "fallback-retry", label: "もう一度試す", predictedIntent: "retry" },
+                { id: "fallback-restart", label: "最初から", predictedIntent: "restart" },
+            ],
+            updatedScore: 0
+        };
+    }
   },
 });

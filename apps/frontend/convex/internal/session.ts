@@ -1,4 +1,4 @@
-import { internalMutation } from "../_generated/server";
+import { internalMutation, internalQuery } from "../_generated/server";
 import { v } from "convex/values";
 
 /**
@@ -18,8 +18,6 @@ export const addUserMessage = internalMutation({
     if (!session) throw new Error("Session not found");
 
     const newScore = session.engagementScore + (args.impact?.score || 0);
-
-    // TODO: Handle tags update (merge logic)
 
     await ctx.db.patch(args.sessionId, {
       engagementScore: newScore,
@@ -64,4 +62,69 @@ export const addAiMessage = internalMutation({
       ],
     });
   },
+});
+
+/**
+ * Get session history for AI context.
+ */
+export const getHistory = internalQuery({
+  args: {
+    sessionId: v.id("user_sessions"),
+    limit: v.optional(v.number()),
+  },
+  handler: async (ctx, args) => {
+    const session = await ctx.db.get(args.sessionId);
+    if (!session) return [];
+
+    const limit = args.limit || 10;
+    // Return last N messages
+    return session.history.slice(-limit);
+  },
+});
+
+/**
+ * Update collected data (budget, needs, etc.) extracted by AI.
+ */
+export const updateCollectedData = internalMutation({
+  args: {
+    sessionId: v.id("user_sessions"),
+    data: v.object({
+        budget: v.optional(v.object({
+            amount: v.number(),
+            currency: v.string(),
+            raw: v.string()
+        })),
+        needs: v.optional(v.array(v.string())),
+        companySize: v.optional(v.string()),
+    })
+  },
+  handler: async (ctx, args) => {
+    const session = await ctx.db.get(args.sessionId);
+    if (!session) throw new Error("Session not found");
+    
+    const current = session.collectedData || {};
+    
+    // Merge Needs
+    const mergedNeeds = [
+        ...(current.needs || []),
+        ...(args.data.needs || [])
+    ].filter((v, i, a) => a.indexOf(v) === i); // unique
+
+    await ctx.db.patch(args.sessionId, {
+        collectedData: {
+            ...current,
+            ...args.data,
+            needs: mergedNeeds,
+        }
+    });
+
+    // Log extraction
+    await ctx.db.insert("interaction_logs", {
+        sessionId: args.sessionId,
+        projectId: session.projectId,
+        type: "ai_data_extraction",
+        payload: args.data,
+        timestamp: Date.now(),
+    });
+  }
 });

@@ -1,0 +1,25 @@
+[
+  {
+    "projectId": "hatakentaro-prod",
+    "slug": "marketing-flow-test-v1",
+    "name": "マーケティング支援サービス",
+    "plans": [
+      {
+        "key": "starter",
+        "name": "Starter Plan",
+        "price": 50000,
+        "description": "個人事業主向け。",
+        "features": ["チャット相談", "週1MTG"],
+        "recommendedFor": ["individual", "freelancer"]
+      },
+      {
+        "key": "growth",
+        "name": "Growth Plan",
+        "price": 150000,
+        "description": "スタートアップ向け。",
+        "features": ["チャット相談", "週1MTG", "アナリティクス"],
+        "recommendedFor": ["startup", "small_business"]
+      }
+    ]
+  }
+]

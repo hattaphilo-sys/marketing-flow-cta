@@ -25,24 +25,33 @@
     - [x] `layouts/FlowLayout.tsx` (Responsive container).
     - [x] Basic animations (Framer Motion).
 - [ ] **Phase 4: Visuals & Production Integration**
-  - [x] **Architecture Correction (Strict PC/Mobile Split)**
-    - [x] `middleware.ts`: Implement UA-based redirect (`/flow/chat` vs `/flow/immersive`).
-    - [x] Refactor: Move current `page.tsx` to `app/flow/chat/page.tsx` (Mobile).
-    - [x] Create: `app/flow/immersive/page.tsx` (PC Placeholder with Spline).
-  - [ ] **Mobile-First Visuals (Chat UI)**
-    - [x] `OptionButton` update: Remove hover, add pulse/glow for mobile feel.
-    - [ ] Responsive fine-tuning (tap targets, font sizes).
-  - [ ] **3D Immersive Background (PC Only)**
-    - [ ] Component: `ImmersiveBackground` (Verify it's only in PC route).
-    - [ ] Camera Angle 5 Implementation (PC Only).
-  - [ ] **AI & Kit Integration**
-    - [ ] OpenAI API Integration (Real conversation logic).
-    - [ ] **Dynamic Pricing Logic**:
-      - [ ] Prompt Engineering: Extract budget/needs into JSON.
-      - [ ] Convex Schema Update: Store `collectedData`.
-      - [ ] Offer Logic: Calculate price based on data.
-    - [ ] Connect Kit (ConvertKit) API via Convex Actions.
-    - [ ] Stripe API Integration (Dynamic Checkout Session).
+  - [x] **Architecture Correction (PC/Mobile完全分離)**
+    - [x] `middleware.ts`: UA判定によるリダイレクト実装 (`/flow/chat` vs `/flow/immersive`).
+    - [x] リファクタリング: 既存 `page.tsx` を `app/flow/chat/page.tsx` (Mobile) へ移動.
+    - [x] 新規作成: `app/flow/immersive/page.tsx` (PC用プレースホルダー).
+  - [ ] **Step 1: AI Brain & Pricing Logic (機能実装)**
+    - [ ] **Chat Logic (Mobile)**:
+      - [x] `OptionButton`: ホバー廃止、Pulseアニメーション(モバイル最適化).
+      - [ ] レスポンシブ微調整 (タップ領域、フォントサイズ).
+    - [ ] **AI & Data Integration**:
+      - [x] OpenAI API連携 (リアルな会話生成ロジックの実装).
+      - [ ] **Step 2: One-Time Offer (OTO) Page & Upsell**:
+        - [ ] **動的プライシングロジック (Backend)**:
+          - [ ] `offer:generate`: 予算の30-40% OFF価格を算出するAction実装.
+          - [ ] `stripe:createCheckout`: 割引適用済みURLの発行.
+        - [ ] **OTO Page Implementation (Frontend)**:
+          - [ ] `/flow/offer`: メール登録後のリダイレクト先ページ作成.
+          - [ ] Scarcity Timer (カウントダウンタイマー) の実装.
+          - [ ] LP要素 (動画プレースホルダー/ヘッドライン) の実装.
+      - [ ] **Integration**:
+        - [ ] Kit (ConvertKit) API連携 (Convex Actions経由).
+        - [ ] メール登録フォーム → OTOページへの遷移フロー接続.
+  - [ ] **Step 2: PC Visuals (3D没入演出)**
+    - [ ] **3D Immersive Background**:
+      - [ ] `ImmersiveBackground` コンポーネントの実装 (Spline/R3F).
+      - [ ] Camera Angle 5 (吸い込まれる視点移動) の実装.
+    - [ ] **3D Chat UI Integration**:
+      - [ ] チャットボットUIの3D空間への統合.
   - [ ] **Final Polish & Deploy**
-    - [ ] Dark mode optimization.
-    - [ ] Production Build & Vercel Deploy.
+    - [ ] ダークモード最適化.
+    - [ ] 本番ビルド & Vercelデプロイ.
